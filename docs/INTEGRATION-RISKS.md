@@ -28,3 +28,8 @@ Po przeniesieniu starej rozmowy oryginalny mock nie znajduje jej, a fasada znajd
 
 ## Go / No-Go produkcji
 Wdrożenie wymaga dostępu do dokumentacji i uzgodnienia z właścicielem systemu/producentem. Bez potwierdzenia kontraktu, autoryzacji oraz legalnego punktu routingu pozostajemy przy demonstracji. Nie obchodzimy zabezpieczeń. Alternatywa: producent zmienia źródło odczytu na widok lub procedurę DBA. 
+
+## Uzupełnienie po zmianie retencji
+- R09 (wysoki): 90 dni według CreatedAt nie musi oznaczać zamkniętej rozmowy. Potwierdzić kryteria biznesowe, ostatnią aktywność i zależności.
+- R10 (średni): 02:00 czasu hosta może różnić się od czasu Polski; limit 100000 rekordów na domyślny przebieg może pozostawić backlog. Potwierdzić strefę, harmonogram, pojemność i alerty.
+- R11 (wysoki): nieustalony okres retencji archiwum, usuwanie i obowiązki ochrony danych. Uzgodnić politykę przed produkcją.

@@ -17,7 +17,12 @@ ChatHotDB.dbo.vChatSearch exposes both. UTC rolling 90 days (policy revised afte
 Demo script compares all business columns before/after, checks IDs and retention, tests repeat run. Run in a quiet lab with no other writers.
 
 ## Limitations
-Synthetic data only, local loopback HTTP, no user authentication or chat-level authorization. Mock vendor and gateway are two listeners in one process to save time. Explicit endpoint forwarding, not a general reverse proxy/YARP implementation. Real integration requires documented/authorized routing, matching contract, authentication, authorization, TLS and vendor agreement. LIKE scans possible; no promise of performance improvement. No production backup/restore or concurrency certification. Lab account can read both tables, not write. No credentials in Git. Docker administrators can see container environment. Original 12-month POC was tested successfully; revised 90-day policy requires a new validation.
+Synthetic data only, local loopback HTTP, no user authentication or chat-level authorization. Mock vendor and gateway are two listeners in one process to save time. Explicit endpoint forwarding, not a general reverse proxy/YARP implementation. Real integration requires documented/authorized routing, matching contract, authentication, authorization, TLS and vendor agreement. CHARINDEX scans possible; no promise of performance improvement. No production backup/restore or concurrency certification. Lab account can read both tables, not write. No credentials in Git. Docker administrators can see container environment. Original 12-month POC was tested successfully; revised 90-day policy was reported working by the operator; detailed counts and schedule evidence were not supplied.
 
 ## Upgrade existing lab to 90 days
 Run `sql/05-retention-90.sql` using sqlcmd as sa. This alters only the archive procedure and enables the existing daily job, preserving data. Run `sql/02-demo.sql` separately to validate the revised policy. The job uses SQL Server host local time (Docker commonly UTC); verify timezone before assuming 02:00 Warsaw. Default cap is 100000 rows per run; backlog may require further runs. Historical POC results remain based on 12 months.
+
+## Documentation
+- [Technical documentation (PL)](docs/TECHNICAL-DOCUMENTATION.md)
+- [POC results](docs/POC-RESULTS.md)
+- [Integration risks](docs/INTEGRATION-RISKS.md)

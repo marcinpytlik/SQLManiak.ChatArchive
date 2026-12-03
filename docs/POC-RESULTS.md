@@ -49,3 +49,6 @@ Wniosek: wykazano wykonalność architektury HOT/COLD i selektywnego routingu dl
 
 ## Walidacja końcowa — 2026-12-03
 Kod aplikacji: 2748989. Użytkownik potwierdził dotnet restore i build bez ostrzeżeń oraz audyt dotnet list package --vulnerable --include-transitive bez wykrytych podatnych pakietów według nuget.org. Testy manualne GUI: 4/4 PASS (vendor: brak ChatID=1; facade: odczyt ChatID=1, odczyt ChatID=1460, wyszukiwanie Reklamacja). Wyniki GUI na podstawie potwierdzenia użytkownika, bez niezależnej rejestracji zrzutów. POC zakończony funkcjonalnie. Nie jest to certyfikacja bezpieczeństwa ani gotowości produkcyjnej.
+
+## Zmiana retencji na 90 dni — 2026-12-03
+Commit eef962f: UTC minus 90 dni, ścisły warunek CreatedAt < Cutoff, job codziennie 02:00 czasu hosta. Operator potwierdził działanie po aktualizacji. Nie przekazano dokładnych wyników liczbowych ani logu harmonogramu; weryfikacja godziny w strefie Europe/Warsaw i rzeczywistego przebiegu automatycznego pozostaje otwarta. Wyniki powyżej dotyczą pierwotnej retencji 12 miesięcy. Trzy zrzuty GUI przekazane w rozmowie potwierdzają zachowanie mock/facade i odczyt szczegółów; nie zapisano ich w repozytorium.
