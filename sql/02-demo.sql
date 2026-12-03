@@ -1,7 +1,8 @@
 USE ChatHotDB;
 GO
 SET NOCOUNT ON;
-DECLARE @cutoff datetime2(0)=DATEADD(year,-1,SYSUTCDATETIME());
+DECLARE @now datetime2(7)=SYSUTCDATETIME();
+DECLARE @cutoff datetime2(0)=DATEADD(day,-90,DATETIME2FROMPARTS(YEAR(@now),MONTH(@now),DAY(@now),DATEPART(hour,@now),DATEPART(minute,@now),DATEPART(second,@now),0,0));
 SELECT ChatID,CustomerID,CreatedAt,Subject,Message INTO #before FROM dbo.vChatSearch;
 SELECT DataTier,COUNT_BIG(*) AS Rows FROM dbo.vChatSearch GROUP BY DataTier;
 EXEC dbo.usp_ArchiveChats @MaxBatches=100,@Cutoff=@cutoff;

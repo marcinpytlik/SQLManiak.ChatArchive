@@ -39,8 +39,12 @@ BEGIN
  SET NOCOUNT ON; SET XACT_ABORT ON;
  IF @@TRANCOUNT<>0 THROW 50001,'Run outside transaction',1;
  IF @BatchSize IS NULL OR @BatchSize NOT BETWEEN 1 AND 10000 OR @MaxBatches IS NULL OR @MaxBatches NOT BETWEEN 1 AND 1000 THROW 50002,'Invalid batch settings',1;
- SET @Cutoff=COALESCE(@Cutoff,DATEADD(year,-1,SYSUTCDATETIME()));
- IF @Cutoff>DATEADD(year,-1,SYSUTCDATETIME()) THROW 50003,'Invalid cutoff',1;
+ DECLARE @Limit datetime2(0);
+ -- Use one captured UTC timestamp, truncated to seconds to avoid rounding forward.
+ DECLARE @Now datetime2(7)=SYSUTCDATETIME();
+ SET @Limit=DATEADD(day,-90,DATETIME2FROMPARTS(YEAR(@Now),MONTH(@Now),DAY(@Now),DATEPART(hour,@Now),DATEPART(minute,@Now),DATEPART(second,@Now),0,0));
+ SET @Cutoff=COALESCE(@Cutoff,@Limit);
+ IF @Cutoff>@Limit THROW 50003,'Invalid cutoff',1;
  DECLARE @i int=0,@n int=1,@total bigint=0,@lock int;
  EXEC @lock=sys.sp_getapplock @Resource='ChatArchive',@LockMode='Exclusive',@LockOwner='Session',@LockTimeout=0;
  IF @lock<0 THROW 50004,'Archive busy',1;
