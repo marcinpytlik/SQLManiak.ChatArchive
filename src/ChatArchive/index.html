@@ -1,0 +1,16 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>SQLManiak Chat Archive</title>
+<style>body{font:16px system-ui;max-width:950px;margin:40px auto;padding:16px;background:#f5f7fa;color:#17263a}section,article{background:white;border:1px solid #d5dce5;border-radius:8px;padding:16px;margin:12px 0}input,button,select{font:inherit;padding:8px;margin:4px}button{cursor:pointer}pre{white-space:pre-wrap}</style>
+<h1>SQLManiak — Chat Archive</h1><p>Ten sam interfejs i endpoint, dwa sposoby odczytu.</p>
+<section><label>Tryb demonstracji <select id="mode"><option value="vendor">Vendor API (HOT)</option><option value="facade">Nasze API (HOT + COLD)</option></select></label><button id="status">Status producenta</button>
+<form id="search"><input id="q" placeholder="Treść rozmowy"><input id="id" type="number" min="1" placeholder="Chat ID"><input id="customer" type="number" min="1" placeholder="Klient"><button>Szukaj</button></form><p id="info"></p></section><div id="results"></div><section><h2>Szczegóły rozmowy</h2><pre id="details"></pre></section>
+<script>
+const $=id=>document.getElementById(id);
+$("mode").onchange=async()=>{const r=await fetch("/lab/mode/"+$("mode").value,{method:"POST"});$("info").textContent=r.ok?"Zmieniono tryb":"Błąd";};
+$("status").onclick=async()=>{const r=await fetch("/api/status");$("info").textContent=(await r.text())+" — "+r.headers.get("X-Backend");};
+$("search").onsubmit=async e=>{e.preventDefault();$("results").replaceChildren();$("details").textContent="";
+try {const p=new URLSearchParams();for(const key of ["q","id","customer"])if($(key).value)p.set(key,$(key).value);
+const r=await fetch("/api/chats/search?"+p);if(!r.ok)throw Error(r.status);
+const rows=await r.json();$("info").textContent=rows.length+" wyników (max 100) — "+r.headers.get("X-Backend");
+for(const row of rows){const a=document.createElement("article"),b=document.createElement("button");b.textContent="Otwórz #"+row.chatId;b.onclick=async()=>{const d=await fetch("/api/chats/"+row.chatId);$("details").textContent=d.ok?JSON.stringify(await d.json(),null,2):"Brak rozmowy: "+d.status;};a.append(document.createTextNode(row.createdAt+" | "+row.subject+" "),b);$("results").append(a);}
+}catch(e){$("info").textContent="Błąd: "+e.message;}};
+</script></html>
