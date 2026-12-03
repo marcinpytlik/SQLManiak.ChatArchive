@@ -38,6 +38,8 @@ Uruchamiamy `sql/05-retention-90.sql` przez sqlcmd jako sa. Zmieniam wyłącznie
 
 ## Dokumentacja
 
+- [POC Master Plan — fazy, kryteria akceptacji i dowody](docs/POC-MASTER-PLAN.md)
+
 - [Dokumentacja techniczna i architektura](docs/TECHNICAL-DOCUMENTATION.md)
 - [Wyniki POC](docs/POC-RESULTS.md)
 - [Ryzyka integracyjne](docs/INTEGRATION-RISKS.md)
