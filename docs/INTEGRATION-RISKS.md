@@ -1,15 +1,15 @@
 # API Facade — zakres POC i ryzyka integracyjne
 
 ## Decyzja
-Aplikacja producenta jest webowa. Na etapie POC nie mamy dostępu do rzeczywistej aplikacji/API ani możliwości analizy ruchu HTTP. Budujemy przykładową fasadę i symulator API producenta, nie deklarujemy zgodności z rzeczywistym produktem.
+Przyjmujemy, że aplikacja producenta jest webowa. Na etapie POC nie mamy dostępu do rzeczywistej aplikacji/API ani możliwości analizy ruchu HTTP. Budujemy przykładową fasadę i symulator API producenta, nie deklarujemy zgodności z rzeczywistym produktem.
 
 ## Zakres demonstracji (4 godziny)
-- Przeglądarka korzysta z jednego adresu i kontraktu HTTP.
-- Mock producenta odczytuje HOT; fasada odczytuje HOT + COLD poprzez dbo.vChatSearch.
-- Przełączenie wyszukiwania i szczegółów nie zmienia kodu klienta.
-- Pozostały przykładowy endpoint statusu pozostaje obsługiwany przez mock.
-- Archiwizacja dwóch zwykłych tabel bez partycjonowania; walidacja zawartości przed i po.
-- Wyłącznie syntetyczne dane, lokalne środowisko.
+- Zapewniamy przeglądarce jeden adres i kontrakt HTTP.
+- W mocku producenta odczytujemy HOT, a w fasadzie HOT + COLD poprzez dbo.vChatSearch.
+- Przełączamy wyszukiwanie i szczegóły bez zmiany kodu klienta.
+- Pozostawiamy obsługę przykładowego endpointu statusu w mocku.
+- Archiwizujemy dane pomiędzy dwiema zwykłymi tabelami bez partycjonowania i walidujemy zawartość przed i po.
+- Wykorzystujemy wyłącznie syntetyczne dane i lokalne środowisko.
 
 ## Rejestr ryzyk
 | ID | Ryzyko / niewiadoma | Wpływ | Warunek zamknięcia |
@@ -24,12 +24,12 @@ Aplikacja producenta jest webowa. Na etapie POC nie mamy dostępu do rzeczywiste
 | R08 | Wydajność, odtwarzanie obu baz i równoczesna archiwizacja | Wysoki | Testy na reprezentatywnych danych i uzgodniona strategia DR |
 
 ## Kryterium akceptacji POC
-Po przeniesieniu starej rozmowy oryginalny mock nie znajduje jej, a fasada znajduje i otwiera tę samą rozmowę przy identycznym kontrakcie klienta. Walidacja SQL potwierdza brak utraty danych i duplikatów. Nie jest to dowód kompatybilności z rzeczywistym API.
+Po przeniesieniu starej rozmowy sprawdzamy, że oryginalny mock jej nie znajduje, a fasada znajduje i otwiera tę samą rozmowę przy identycznym kontrakcie klienta. W walidacji SQL potwierdzamy brak utraty danych i duplikatów. Nie traktujemy tego jako dowodu kompatybilności z rzeczywistym API.
 
 ## Go / No-Go produkcji
-Wdrożenie wymaga dostępu do dokumentacji i uzgodnienia z właścicielem systemu/producentem. Bez potwierdzenia kontraktu, autoryzacji oraz legalnego punktu routingu pozostajemy przy demonstracji. Nie obchodzimy zabezpieczeń. Alternatywa: producent zmienia źródło odczytu na widok lub procedurę DBA. 
+Przed wdrożeniem wymagamy dostępu do dokumentacji i uzgodnienia z właścicielem systemu/producentem. Bez potwierdzenia kontraktu, autoryzacji oraz legalnego punktu routingu pozostajemy przy demonstracji. Nie obchodzimy zabezpieczeń. Jako alternatywę rozważamy zmianę źródła odczytu przez producenta na widok lub procedurę DBA. 
 
 ## Uzupełnienie po zmianie retencji
-- R09 (wysoki): 90 dni według CreatedAt nie musi oznaczać zamkniętej rozmowy. Potwierdzić kryteria biznesowe, ostatnią aktywność i zależności.
-- R10 (średni): 02:00 czasu hosta może różnić się od czasu Polski; limit 100000 rekordów na domyślny przebieg może pozostawić backlog. Potwierdzić strefę, harmonogram, pojemność i alerty.
-- R11 (wysoki): nieustalony okres retencji archiwum, usuwanie i obowiązki ochrony danych. Uzgodnić politykę przed produkcją.
+- R09 (wysoki): 90 dni według CreatedAt nie musi oznaczać zamkniętej rozmowy. Musimy potwierdzić kryteria biznesowe, ostatnią aktywność i zależności.
+- R10 (średni): 02:00 czasu hosta może różnić się od czasu Polski; limit 100000 rekordów na domyślny przebieg może pozostawić backlog. Musimy potwierdzić strefę, harmonogram, pojemność i alerty.
+- R11 (wysoki): nieustalony okres retencji archiwum, usuwanie i obowiązki ochrony danych. Musimy uzgodnić politykę przed produkcją.
