@@ -22,7 +22,7 @@ Po archiwizacji:
 4. PASS: Archived chat found by search.
 5. PASS: Original vendor endpoint preserved (/api/status, X-Backend=vendor).
 
-Testy wykonane przez użytkownika w PowerShell. Nie zarejestrowano osobnego testu manualnego UI ani testów równoczesnej archiwizacji i wyszukiwania.
+Testy wykonane przez użytkownika w PowerShell. Testy równoczesnej archiwizacji i wyszukiwania nie zostały wykonane. Testy GUI potwierdzono po aktualizacji zależności (patrz poniżej).
 
 ## Pomiary HTTP po archiwizacji
 30 sekwencyjnych wywołań na scenariusz, 3 rozgrzewkowe, razem 210 próbek pomiarowych. Czasy w ms; P95 metodą nearest rank. 
@@ -40,9 +40,12 @@ Testy wykonane przez użytkownika w PowerShell. Nie zarejestrowano osobnego test
 Fasada pozwala odczytać archiwalny czat średnio w 11,78 ms. Wyszukiwanie tekstowe: +45,75% średniego czasu względem mock; P95 53,76 ms. Implementacja używa CHARINDEX i TOP(100), nie Full-Text. Różny zakres danych i potencjalnie różna liczba wyników; mock ma dodatkowy przeskok HTTP. Nie jest to równoważny benchmark SQL ani dowód przewagi wydajnościowej. Brak surowych próbek i testów obciążeniowych; mała próba.
 
 ## Otwarte kwestie
-- NU1902/NU1903: System.Security.Cryptography.Pkcs 9.0.4 (GHSA-2fmv-rv2c-59x7, GHSA-846f-f764-76mx); aktualizacja i ponowny audyt przed użyciem poza laboratorium.
+- NU1902/NU1903: zamknięte w zakresie audytu laboratoryjnego; aktualizacja PKCS do 10.0.15 (2748989).
 - Brak dostępu do realnego API; patrz [INTEGRATION-RISKS.md](INTEGRATION-RISKS.md).
 - Wydajność SQL, bezpieczeństwo, odtwarzanie obu baz, obciążenie i konkurencyjność niezweryfikowane.
 - Brak dowodu kompatybilności z produktem producenta.
 
 Wniosek: wykazano wykonalność architektury HOT/COLD i selektywnego routingu dla przykładowego kontraktu HTTP. Dalsza optymalizacja po decyzji o kontynuacji.
+
+## Walidacja końcowa — 2026-12-03
+Kod aplikacji: 2748989. Użytkownik potwierdził dotnet restore i build bez ostrzeżeń oraz audyt dotnet list package --vulnerable --include-transitive bez wykrytych podatnych pakietów według nuget.org. Testy manualne GUI: 4/4 PASS (vendor: brak ChatID=1; facade: odczyt ChatID=1, odczyt ChatID=1460, wyszukiwanie Reklamacja). Wyniki GUI na podstawie potwierdzenia użytkownika, bez niezależnej rejestracji zrzutów. POC zakończony funkcjonalnie. Nie jest to certyfikacja bezpieczeństwa ani gotowości produkcyjnej.
