@@ -190,6 +190,60 @@ CREATE INDEX IX_Archive_Customer
 
 Celowo brak IDENTITY w archiwum: zachowujemy ChatID ze źródła. Nie ma partycjonowania, CHECK ani FK i triggerów. PAGE compression ustawiono na indeksach archiwum, w tym indeksie PK; nie obejmuje automatycznie danych przechowywanych poza wierszem. Archiwum pozostaje zapisywalne dla procesu DBA, nie jest bazą READ_ONLY. Nie ustalono terminu usuwania danych z COLD.
 
+### 3.2.1. Dlaczego PAGE compression w archiwum?
+
+**Decyzja architektoniczna:** dane COLD mają rosnąć wraz z historią rozmów, a po przeniesieniu będą przede wszystkim odczytywane, nie regularnie aktualizowane. Dlatego w POC preferujemy oszczędność miejsca i ograniczenie I/O kosztem dodatkowej pracy CPU. Jest to hipoteza projektowa do potwierdzenia na rzeczywistych danych, a nie zmierzony zysk.
+
+SQL Server przechowuje dane i indeksy na stronach 8 KB. PAGE compression wykorzystuje kompresję ROW, a na stronach liści dodatkowo kompresję prefiksów i słownikową, aby ograniczyć powtarzanie wartości w obrębie strony. Przykładowo powtarzalne identyfikatory klientów, fragmenty tematów i wartości kluczy mogą dobrze poddawać się kompresji. W indeksach nonclustered strony powyżej poziomu liści korzystają z kompresji ROW.
+
+| Obszar | Oczekiwana korzyść / koszt |
+|---|---|
+| Przestrzeń dyskowa | Potencjalnie mniej stron zajmowanych przez dane i indeksy COLD |
+| Odczyt | Mniej stron do odczytania dla porównywalnego zakresu danych; nie gwarantuje krótszego czasu każdego zapytania |
+| Buffer pool | Więcej danych może mieścić się w tej samej ilości pamięci, ponieważ strony pozostają skompresowane w pamięci |
+| CPU | Dodatkowy koszt kompresji i interpretacji skompresowanych danych |
+| Zapis do COLD | Dodatkowy koszt podczas nocnego INSERT realizowanego przez DELETE OUTPUT INTO |
+| Backup | Potencjalnie mniejsza ilość danych do backupu; efekt zależy m.in. od kompresji backupu |
+
+W tabeli HOT pozostawiamy brak jawnej kompresji (NONE w świeżej instalacji), ponieważ zakładamy częste operacje INSERT i UPDATE oraz wrażliwość na koszt CPU. Nie oznacza to, że PAGE compression jest z definicji nieodpowiednia dla OLTP: jej zastosowanie w HOT wymagałoby osobnego pomiaru. Rozważamy również ROW jako kompromis.
+
+**Istotne dla czatów:** kolumna Message jest typu nvarchar(max). Dane LOB przechowywane poza wierszem nie są automatycznie kompresowane przez PAGE compression. Nie należy więc obiecywać wysokiego współczynnika kompresji całej historii, zwłaszcza gdy większość zajętości stanowią długie wiadomości. Kompresja nie szyfruje danych, nie zmienia ich logicznej zawartości i jest transparentna dla aplikacji.
+
+#### Jak zweryfikować opłacalność?
+
+Na reprezentatywnej próbce danych, poza szczytem obciążenia, porównać szacowane rozmiary NONE, ROW i PAGE dla wszystkich indeksów:
+
+```sql
+USE ChatColdDB;
+GO
+EXEC sys.sp_estimate_data_compression_savings
+    @schema_name = N'dbo',
+    @object_name = N'ChatsArchive',
+    @index_id = NULL,
+    @partition_number = NULL,
+    @data_compression = N'NONE';
+
+EXEC sys.sp_estimate_data_compression_savings
+    @schema_name = N'dbo',
+    @object_name = N'ChatsArchive',
+    @index_id = NULL,
+    @partition_number = NULL,
+    @data_compression = N'ROW';
+
+EXEC sys.sp_estimate_data_compression_savings
+    @schema_name = N'dbo',
+    @object_name = N'ChatsArchive',
+    @index_id = NULL,
+    @partition_number = NULL,
+    @data_compression = N'PAGE';
+```
+
+Procedura zwraca szacowane rozmiary w KB; korzysta z próbkowania i zasobów tempdb, może generować obciążenie i blokady. Nie zmienia docelowego ustawienia kompresji. Porównanie należy wykonać dla tych samych indeksów i danych; wynik nie jest gwarancją rzeczywistej oszczędności.
+
+Dodatkowo porównać na równoważnych kopiach testowych czas archiwizacji, CPU, logical reads (SET STATISTICS IO, TIME ON), opóźnienie wyszukiwania i wielkość danych oraz logu. Wybrać PAGE, gdy korzyść przestrzenna i I/O uzasadnia koszt CPU; w przeciwnym przypadku rozważyć ROW lub NONE. Zmiana kompresji istniejącego indeksu wymaga jego przebudowy i planowania zasobów.
+
+**Status POC:** PAGE jest skonfigurowane w DDL archiwum. Nie wykonano izolowanego porównania NONE/ROW/PAGE, dlatego nie podajemy procentowej oszczędności ani nie przypisujemy uzyskanych czasów HTTP wyłącznie kompresji. Redukcja liczby rekordów HOT wynika z archiwizacji, a nie z kompresji.
+
 ### 3.3. Tabela audytu
 
 ```sql
