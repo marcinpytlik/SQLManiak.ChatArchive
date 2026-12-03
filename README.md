@@ -26,3 +26,5 @@ Run `sql/05-retention-90.sql` using sqlcmd as sa. This alters only the archive p
 - [Technical documentation (PL)](docs/TECHNICAL-DOCUMENTATION.md)
 - [POC results](docs/POC-RESULTS.md)
 - [Integration risks](docs/INTEGRATION-RISKS.md)
+
+- [SQL Server configuration and DBA runbook (PL)](docs/SQL-SERVER-CONFIGURATION.md)
