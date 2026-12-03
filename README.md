@@ -42,3 +42,5 @@ Uruchamiamy `sql/05-retention-90.sql` przez sqlcmd jako sa. Zmieniam wyłącznie
 - [Wyniki POC](docs/POC-RESULTS.md)
 - [Ryzyka integracyjne](docs/INTEGRATION-RISKS.md)
 - [Konfiguracja SQL Server i instrukcja DBA](docs/SQL-SERVER-CONFIGURATION.md)
+
+- [API Gateway, API Facade i warianty integracji](docs/API-GATEWAY-AND-INTEGRATION-OPTIONS.md)

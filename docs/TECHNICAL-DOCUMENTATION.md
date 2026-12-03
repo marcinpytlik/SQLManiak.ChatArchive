@@ -123,6 +123,8 @@ EXEC msdb.dbo.sp_update_job
 ```
 
 ## 6. API Facade i kontrakt demonstracyjny
+Szczegółową analizę gateway, alternatywnych wariantów integracji i warunków wyboru przedstawiam w [API-GATEWAY-AND-INTEGRATION-OPTIONS.md](API-GATEWAY-AND-INTEGRATION-OPTIONS.md).
+
 Kod: [Program.cs](../src/ChatArchive/Program.cs). Definiuję poniższe endpointy jako przykładowe; nie pochodzą z rzeczywistego produktu.
 
 | Metoda / ścieżka | Vendor | Facade |
