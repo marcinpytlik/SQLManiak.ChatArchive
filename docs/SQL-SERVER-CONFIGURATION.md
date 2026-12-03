@@ -2,7 +2,7 @@
 
 **Data:** 03.12.2026 | **Status:** POC, nie konfiguracja produkcyjna  
 **Polityka obowiązująca:** HOT 90 dni, archiwizacja codziennie o 02:00 czasu lokalnego hosta SQL Server.  
-**Źródło:** skrypty repozytorium po zmianie eef962f. Opisujemy konfigurację wynikającą z kodu; wartości zależne od konkretnej instancji odczytujemy zapytaniami kontrolnymi. Nie zmieniamy konfiguracji działającego środowiska.
+**Źródło:** skrypty repozytorium po zmianie eef962f. Opisuję konfigurację wynikającą z kodu; wartości zależne od konkretnej instancji odczytujemy zapytaniami kontrolnymi. Nie zmieniam konfiguracji działającego środowiska.
 
 ## 1. Instancja i infrastruktura
 
@@ -41,7 +41,7 @@ volumes:
   chatdata:
 ```
 
-Umieszczamy obie bazy na jednym wolumenie i jednej instancji. Oddzielenie baz nie oznacza fizycznego oddzielenia dysków ani domen awarii. Developer Edition jest przeznaczona do developmentu i testów. Tag latest nie zapewnia powtarzalnego builda; przed kolejnymi pomiarami zapisujemy dokładny build i digest obrazu.
+Umieszczam obie bazy na jednym wolumenie i jednej instancji. Oddzielenie baz nie oznacza fizycznego oddzielenia dysków ani domen awarii. Developer Edition jest przeznaczona do developmentu i testów. Tag latest nie zapewnia powtarzalnego builda; przed kolejnymi pomiarami zapisujemy dokładny build i digest obrazu.
 
 ### 1.1. Inwentaryzacja instancji (odczyt)
 
@@ -67,7 +67,7 @@ SELECT SYSDATETIMEOFFSET() AS HostTime,
        SYSUTCDATETIME() AS UtcTime;
 ```
 
-W skryptach POC nie ustawiamy max server memory, MAXDOP, cost threshold, collation, recovery model, rozmiaru/autogrowth plików, konfiguracji tempdb ani limitów kontenera. Nie przedstawiamy wartości domyślnych jako zmierzonych parametrów instancji.
+W skryptach POC nie ustawiam max server memory, MAXDOP, cost threshold, collation, recovery model, rozmiaru/autogrowth plików, konfiguracji tempdb ani limitów kontenera. Nie przedstawiam wartości domyślnych jako zmierzonych parametrów instancji.
 
 ## 2. Bazy danych
 
@@ -92,7 +92,7 @@ ALTER DATABASE ChatColdDB SET ALLOW_SNAPSHOT_ISOLATION ON;
 GO
 ```
 
-Tworzymy bazy bez jawnego ustawiania plików i parametrów modelu. Nie włączamy RCSI w skrypcie. W aplikacji jawnie otwieramy transakcję SNAPSHOT dla odczytu; obie bazy muszą umożliwiać tę izolację. Nie używamy NOLOCK. Musimy jeszcze wykonać test współbieżności. Nie zakładamy, że wersje wierszy zawsze znajdują się w tempdb: zależy to również od ADR.
+Tworzę bazy bez jawnego ustawiania plików i parametrów modelu. Nie włączam RCSI w skrypcie. W aplikacji jawnie otwieram transakcję SNAPSHOT dla odczytu; obie bazy muszą umożliwiać tę izolację. Nie używam NOLOCK. Muszę jeszcze wykonać test współbieżności. Nie zakładam, że wersje wierszy zawsze znajdują się w tempdb: zależy to również od ADR.
 
 ### 2.1. Kontrola konfiguracji i plików
 
@@ -113,7 +113,7 @@ FROM sys.master_files
 WHERE database_id IN (DB_ID('ChatHotDB'), DB_ID('ChatColdDB'));
 ```
 
-size i growth (gdy is_percent_growth=0) są podawane w stronach 8 KB; max_size=-1 oznacza brak jawnego limitu w metadanych. Dla produkcji musimy ustalić pliki DATA/LOG, rozmiary początkowe, stały autogrowth w MB, zapas miejsca, recovery model i backup logu według SLA. Nie wykonujemy automatycznego SHRINK po archiwizacji.
+size i growth (gdy is_percent_growth=0) są podawane w stronach 8 KB; max_size=-1 oznacza brak jawnego limitu w metadanych. Dla produkcji muszę ustalić pliki DATA/LOG, rozmiary początkowe, stały autogrowth w MB, zapas miejsca, recovery model i backup logu według SLA. Nie wykonuję automatycznego SHRINK po archiwizacji.
 
 ## 3. Model fizyczny i DDL
 
@@ -155,7 +155,7 @@ CREATE INDEX IX_Chats_Customer
     ON dbo.Chats(CustomerID, CreatedAt, ChatID);
 ```
 
-Powyższy DDL przeznaczamy dla pustej bazy; nie wykonujemy go ponownie na istniejącej tabeli. W instalatorze opakowujemy tworzenie w IF OBJECT_ID IS NULL.
+Powyższy DDL przeznaczam dla pustej bazy; nie wykonujemy go ponownie na istniejącej tabeli. W instalatorze opakowuję tworzenie w IF OBJECT_ID IS NULL.
 
 | Kolumna | Typ | Znaczenie |
 |---|---|---|
@@ -165,7 +165,7 @@ Powyższy DDL przeznaczamy dla pustej bazy; nie wykonujemy go ponownie na istnie
 | Subject | nvarchar(200) NOT NULL | Temat rozmowy |
 | Message | nvarchar(max) NOT NULL | Treść rozmowy, potencjalnie LOB |
 
-Nie definiujemy FK do klienta, tabeli wiadomości, statusu zamknięcia, LastActivityAt ani domyślnej wartości CreatedAt. W POC traktujemy pojedynczy wiersz jako całą rozmowę. W rzeczywistym systemie musimy zweryfikować granicę archiwizacji całej rozmowy wraz z wiadomościami i załącznikami.
+Nie definiuję FK do klienta, tabeli wiadomości, statusu zamknięcia, LastActivityAt ani domyślnej wartości CreatedAt. W POC traktuję pojedynczy wiersz jako całą rozmowę. W rzeczywistym systemie muszę zweryfikować granicę archiwizacji całej rozmowy wraz z wiadomościami i załącznikami.
 
 ### 3.2. Tabela archiwalna — ChatColdDB.dbo.ChatsArchive
 
@@ -188,11 +188,11 @@ CREATE INDEX IX_Archive_Customer
     WITH(DATA_COMPRESSION=PAGE);
 ```
 
-Celowo nie definiujemy IDENTITY w archiwum: zachowujemy ChatID ze źródła. Nie stosujemy partycjonowania, CHECK, FK ani triggerów. PAGE compression ustawiliśmy na indeksach archiwum, w tym indeksie PK; nie obejmuje automatycznie danych przechowywanych poza wierszem. Archiwum pozostaje zapisywalne dla procesu DBA, nie jest bazą READ_ONLY. Nie ustaliliśmy terminu usuwania danych z COLD.
+Celowo nie definiuję IDENTITY w archiwum: zachowuję ChatID ze źródła. Nie stosuję partycjonowania, CHECK, FK ani triggerów. PAGE compression ustawiłem na indeksach archiwum, w tym indeksie PK; nie obejmuje automatycznie danych przechowywanych poza wierszem. Archiwum pozostaje zapisywalne dla procesu DBA, nie jest bazą READ_ONLY. Nie ustaliłem terminu usuwania danych z COLD.
 
 ### 3.2.1. Dlaczego PAGE compression w archiwum?
 
-**Decyzja architektoniczna:** zakładamy, że dane COLD będą rosnąć wraz z historią rozmów, a po przeniesieniu będziemy je przede wszystkim odczytywać, nie regularnie aktualizować. Dlatego w POC preferujemy oszczędność miejsca i ograniczenie I/O kosztem dodatkowej pracy CPU. Traktujemy to jako hipotezę projektową, którą musimy potwierdzić na rzeczywistych danych, a nie jako zmierzony zysk.
+**Decyzja architektoniczna:** zakładam, że dane COLD będą rosnąć wraz z historią rozmów, a po przeniesieniu będę je przede wszystkim odczytywać, nie regularnie aktualizować. Dlatego w POC preferuję oszczędność miejsca i ograniczenie I/O kosztem dodatkowej pracy CPU. Traktuję to jako hipotezę projektową, którą muszę potwierdzić na rzeczywistych danych, a nie jako zmierzony zysk.
 
 SQL Server przechowuje dane i indeksy na stronach 8 KB. PAGE compression wykorzystuje kompresję ROW, a na stronach liści dodatkowo kompresję prefiksów i słownikową, aby ograniczyć powtarzanie wartości w obrębie strony. Przykładowo powtarzalne identyfikatory klientów, fragmenty tematów i wartości kluczy mogą dobrze poddawać się kompresji. W indeksach nonclustered strony powyżej poziomu liści korzystają z kompresji ROW.
 
@@ -205,9 +205,9 @@ SQL Server przechowuje dane i indeksy na stronach 8 KB. PAGE compression wykorzy
 | Zapis do COLD | Dodatkowy koszt podczas nocnego INSERT realizowanego przez DELETE OUTPUT INTO |
 | Backup | Potencjalnie mniejsza ilość danych do backupu; efekt zależy m.in. od kompresji backupu |
 
-W tabeli HOT pozostawiamy brak jawnej kompresji (NONE w świeżej instalacji), ponieważ zakładamy częste operacje INSERT i UPDATE oraz wrażliwość na koszt CPU. Nie oznacza to, że PAGE compression jest z definicji nieodpowiednia dla OLTP: jej zastosowanie w HOT wymagałoby osobnego pomiaru. Rozważamy również ROW jako kompromis.
+W tabeli HOT pozostawiam brak jawnej kompresji (NONE w świeżej instalacji), ponieważ zakładam częste operacje INSERT i UPDATE oraz wrażliwość na koszt CPU. Nie oznacza to, że PAGE compression jest z definicji nieodpowiednia dla OLTP: jej zastosowanie w HOT wymagałoby osobnego pomiaru. Rozważam również ROW jako kompromis.
 
-**Istotne dla czatów:** kolumna Message jest typu nvarchar(max). Dane LOB przechowywane poza wierszem nie są automatycznie kompresowane przez PAGE compression. Nie obiecujemy więc wysokiego współczynnika kompresji całej historii, zwłaszcza gdy większość zajętości stanowią długie wiadomości. Kompresja nie szyfruje danych, nie zmienia ich logicznej zawartości i jest transparentna dla aplikacji.
+**Istotne dla czatów:** kolumna Message jest typu nvarchar(max). Dane LOB przechowywane poza wierszem nie są automatycznie kompresowane przez PAGE compression. Nie obiecuję więc wysokiego współczynnika kompresji całej historii, zwłaszcza gdy większość zajętości stanowią długie wiadomości. Kompresja nie szyfruje danych, nie zmienia ich logicznej zawartości i jest transparentna dla aplikacji.
 
 #### Jak zweryfikować opłacalność?
 
@@ -240,9 +240,9 @@ EXEC sys.sp_estimate_data_compression_savings
 
 Procedura zwraca szacowane rozmiary w KB; korzysta z próbkowania i zasobów tempdb, może generować obciążenie i blokady. Nie zmienia docelowego ustawienia kompresji. Porównanie wykonujemy dla tych samych indeksów i danych; wynik nie jest gwarancją rzeczywistej oszczędności.
 
-Dodatkowo porównujemy na równoważnych kopiach testowych czas archiwizacji, CPU, logical reads (SET STATISTICS IO, TIME ON), opóźnienie wyszukiwania i wielkość danych oraz logu. Wybieramy PAGE, gdy korzyść przestrzenna i I/O uzasadnia koszt CPU; w przeciwnym przypadku rozważamy ROW lub NONE. Zmiana kompresji istniejącego indeksu wymaga jego przebudowy i planowania zasobów.
+Dodatkowo porównujemy na równoważnych kopiach testowych czas archiwizacji, CPU, logical reads (SET STATISTICS IO, TIME ON), opóźnienie wyszukiwania i wielkość danych oraz logu. Wybieramy PAGE, gdy korzyść przestrzenna i I/O uzasadnia koszt CPU; w przeciwnym przypadku rozważam ROW lub NONE. Zmiana kompresji istniejącego indeksu wymaga jego przebudowy i planowania zasobów.
 
-**Status POC:** Skonfigurowaliśmy PAGE w DDL archiwum. Nie wykonaliśmy izolowanego porównania NONE/ROW/PAGE, dlatego nie podajemy procentowej oszczędności ani nie przypisujemy uzyskanych czasów HTTP wyłącznie kompresji. Redukcja liczby rekordów HOT wynika z archiwizacji, a nie z kompresji.
+**Status POC:** Skonfigurowałem PAGE w DDL archiwum. Nie wykonałem izolowanego porównania NONE/ROW/PAGE, dlatego nie podaję procentowej oszczędności ani nie przypisuję uzyskanych czasów HTTP wyłącznie kompresji. Redukcja liczby rekordów HOT wynika z archiwizacji, a nie z kompresji.
 
 ### 3.3. Tabela audytu
 
@@ -258,7 +258,7 @@ CREATE TABLE dbo.ArchiveLog
 );
 ```
 
-Zapisujemy jeden wpis na zatwierdzoną niepustą paczkę. Nie zapisujemy RunID, czasu rozpoczęcia, czasu trwania, wpisów zerowych ani błędów. Historia SQL Agent uzupełnia diagnostykę. BatchID może mieć luki; nie jest licznikiem bez przerw.
+Zapisuję jeden wpis na zatwierdzoną niepustą paczkę. Nie zapisuję RunID, czasu rozpoczęcia, czasu trwania, wpisów zerowych ani błędów. Historia SQL Agent uzupełnia diagnostykę. BatchID może mieć luki; nie jest licznikiem bez przerw.
 
 ## 4. Indeksy, rozmiar i brak partycjonowania
 
@@ -271,7 +271,7 @@ Zapisujemy jeden wpis na zatwierdzoną niepustą paczkę. Nie zapisujemy RunID, 
 | ChatsArchive | IX_Archive_Date | CreatedAt, ChatID | Zakres dat |
 | ChatsArchive | IX_Archive_Customer | CustomerID, CreatedAt, ChatID | Historia klienta |
 
-PK są domyślnie clustered w tym DDL. Wszystkie pozostałe indeksy są nonclustered. Wyszukiwanie tekstowe CHARINDEX nie jest wspierane specjalnym indeksem Full-Text i może powodować skanowanie. Nie definiujemy jawnych INCLUDE dla treści, aby nie powielać dużych kolumn w indeksach. Nazwy PK wygenerowane przez SQL Server odczytujemy z metadanych.
+PK są domyślnie clustered w tym DDL. Wszystkie pozostałe indeksy są nonclustered. Wyszukiwanie tekstowe CHARINDEX nie jest wspierane specjalnym indeksem Full-Text i może powodować skanowanie. Nie definiuję jawnych INCLUDE dla treści, aby nie powielać dużych kolumn w indeksach. Nazwy PK wygenerowane przez SQL Server odczytujemy z metadanych.
 
 Poniższy skrypt wykonujemy w każdej bazie (zmieniamy USE):
 
@@ -314,7 +314,7 @@ CREATE OR ALTER VIEW dbo.vChatSearch AS
 GO
 ```
 
-Widok jest logiczny, nie materializuje danych i nie ma własnego indeksu. Nie gwarantuje kolejności bez ORDER BY. UNION ALL nie deduplikuje rekordów. Nie definiujemy ograniczeń CHECK eliminujących gałąź według daty; nie deklarujemy automatycznej eliminacji archiwum przez optimizer. Udostępniamy odczyt obu baz przez jedno zapytanie. DataTier wykorzystujemy diagnostycznie i nie zwracamy go przez API.
+Widok jest logiczny, nie materializuje danych i nie ma własnego indeksu. Nie gwarantuje kolejności bez ORDER BY. UNION ALL nie deduplikuje rekordów. Nie definiuję ograniczeń CHECK eliminujących gałąź według daty; nie deklaruję automatycznej eliminacji archiwum przez optimizer. Udostępniam odczyt obu baz przez jedno zapytanie. DataTier wykorzystuję diagnostycznie i nie zwracam go przez API.
 
 ```sql
 SELECT ChatID, CustomerID, CreatedAt, Subject, Message
@@ -347,7 +347,7 @@ SET @Cutoff=COALESCE(@Cutoff,@Limit);
 IF @Cutoff>@Limit THROW 50003,'Invalid cutoff',1;
 ```
 
-Pobieramy czas raz i obcinamy go do sekund bez zaokrąglenia w przyszłość. Ścisłe CreatedAt < @Cutoff oznacza, że nie przenosimy rekordu dokładnie na granicy w tym przebiegu. Dopuszczamy ręczną starszą granicę. Zmiana retencji nie powoduje powrotu rekordów z COLD do HOT.
+Pobieram czas raz i obcinam go do sekund bez zaokrąglenia w przyszłość. Ścisłe CreatedAt < @Cutoff oznacza, że nie przenoszę rekordu dokładnie na granicy w tym przebiegu. Dopuszczam ręczną starszą granicę. Zmiana retencji nie powoduje powrotu rekordów z COLD do HOT.
 
 ### 6.2. Algorytm pojedynczej paczki
 
@@ -373,7 +373,7 @@ IF @n>0
 COMMIT;
 ```
 
-To fragment procedury, nie samodzielny skrypt. W procedurze wykorzystujemy TRY/CATCH, XACT_ABORT ON, walidację @@TRANCOUNT i blokadę aplikacyjną. DELETE i zapis do COLD są atomowe; audyt zatwierdzamy w tej samej transakcji. Błąd bieżącej paczki powoduje rollback tej paczki, nie wcześniejszych commitów. Blokada sp_getapplock Exclusive, Session, LockTimeout=0 chroni przed drugim wywołaniem tej procedury w tym samym kontekście bazy; nie blokuje wszystkich innych modyfikacji aplikacji. Nie wymuszamy opóźnienia między paczkami, nie konfigurujemy retry ani limitu czasu całego przebiegu.
+To fragment procedury, nie samodzielny skrypt. W procedurze wykorzystuję TRY/CATCH, XACT_ABORT ON, walidację @@TRANCOUNT i blokadę aplikacyjną. DELETE i zapis do COLD są atomowe; audyt zatwierdzam w tej samej transakcji. Błąd bieżącej paczki powoduje rollback tej paczki, nie wcześniejszych commitów. Blokada sp_getapplock Exclusive, Session, LockTimeout=0 chroni przed drugim wywołaniem tej procedury w tym samym kontekście bazy; nie blokuje wszystkich innych modyfikacji aplikacji. Nie wymuszam opóźnienia między paczkami, nie konfiguruję retry ani limitu czasu całego przebiegu.
 
 | Błąd | Znaczenie |
 |---|---|
@@ -383,7 +383,7 @@ To fragment procedury, nie samodzielny skrypt. W procedurze wykorzystujemy TRY/C
 | 50004 | Nie udało się uzyskać blokady |
 | Inne | Błędy SQL propagowane przez THROW |
 
-Domyślnie przenosimy maksymalnie 100000 rekordów w jednym przebiegu; wcześniejsze paczki pozostają trwałe po awarii. Procedura kończy się, gdy paczka jest pusta lub osiągnięto limit, zwraca RowsMoved i Cutoff. Nie gwarantujemy opróżnienia całego backlogu każdej nocy.
+Domyślnie przenoszę maksymalnie 100000 rekordów w jednym przebiegu; wcześniejsze paczki pozostają trwałe po awarii. Procedura kończy się, gdy paczka jest pusta lub osiągnięto limit, zwraca RowsMoved i Cutoff. Nie gwarantuję opróżnienia całego backlogu każdej nocy.
 
 ### 6.3. Ręczne wykonanie i diagnostyka
 
@@ -408,7 +408,7 @@ Zapytanie backlogu jest diagnostyczne (dokładność bieżącego czasu może ró
 
 ## 7. SQL Server Agent
 
-Definicja: [sql/04-agent.sql](../sql/04-agent.sql). Job włączamy również w aktualizacji 05-retention-90.sql.
+Definicja: [sql/04-agent.sql](../sql/04-agent.sql). Job włączam również w aktualizacji 05-retention-90.sql.
 
 | Właściwość | Wartość |
 |---|---|
@@ -425,7 +425,7 @@ Definicja: [sql/04-agent.sql](../sql/04-agent.sql). Job włączamy również w a
 | Owner | domyślny login tworzący job, w labie skrypt wykonuje sa |
 | Retry / alerty | brak jawnej konfiguracji |
 
-Nie odtwarzamy istniejącego joba ani nie aktualizujemy jego harmonogramu w bloku IF NOT EXISTS; w instalatorze jedynie ponownie go włączamy. Sprawdzamy stan rzeczywisty. 02:00 to lokalny czas hosta SQL, nie zawsze Europe/Warsaw. Nie potwierdziliśmy jeszcze rzeczywistego nocnego uruchomienia. Musimy sprawdzić strefę, DST i działanie Agent.
+Nie odtwarzam istniejącego joba ani nie aktualizuję jego harmonogramu w bloku IF NOT EXISTS; w instalatorze jedynie ponownie go włączam. Sprawdzamy stan rzeczywisty. 02:00 to lokalny czas hosta SQL, nie zawsze Europe/Warsaw. Nie potwierdziłem jeszcze rzeczywistego nocnego uruchomienia. Muszę sprawdzić strefę, DST i działanie Agent.
 
 ```sql
 SELECT j.name, SUSER_SNAME(j.owner_sid) AS JobOwner,
@@ -486,7 +486,7 @@ GO
 | INSERT/UPDATE/DELETE | brak jawnych GRANT |
 | SQL Agent | brak przyznanych ról Agent |
 
-Przedstawiamy listę grantów instalatora, nie pełną ocenę efektywnych uprawnień istniejącego loginu. Nie nadawaliśmy db_owner ani sysadmin. Nie włączaliśmy TRUSTWORTHY czy cross-database ownership chaining. W produkcji musimy ograniczyć dostęp do danych według tożsamości i zakresu klienta; rozważamy dedykowane konto archiwizacji i podpisywanie modułów. W POC nie implementujemy izolacji danych między użytkownikami.
+Przedstawiam listę grantów instalatora, nie pełną ocenę efektywnych uprawnień istniejącego loginu. Nie nadawałem db_owner ani sysadmin. Nie włączałem TRUSTWORTHY czy cross-database ownership chaining. W produkcji muszę ograniczyć dostęp do danych według tożsamości i zakresu klienta; rozważam dedykowane konto archiwizacji i podpisywanie modułów. W POC nie implementuję izolacji danych między użytkownikami.
 
 ```sql
 SELECT name,type_desc,is_disabled
@@ -501,7 +501,7 @@ JOIN sys.database_principals u ON u.principal_id=p.grantee_principal_id
 WHERE u.name=N'ChatSearchApp';
 ```
 
-Hasła w środowisku procesu i Dockerze mogą być dostępne administratorom. TrustServerCertificate=True nie weryfikuje tożsamości serwera certyfikatem. W produkcji wymagamy właściwego TLS, zarządzania sekretami i pełnej kontroli uprawnień.
+Hasła w środowisku procesu i Dockerze mogą być dostępne administratorom. TrustServerCertificate=True nie weryfikuje tożsamości serwera certyfikatem. W produkcji wymagam właściwego TLS, zarządzania sekretami i pełnej kontroli uprawnień.
 
 ## 9. Instalacja, dane testowe i aktualizacje
 
@@ -515,13 +515,13 @@ Hasła w środowisku procesu i Dockerze mogą być dostępne administratorom. Tr
 | Osobno | 05-retention-90.sql | Aktualizacja istniejącej instalacji |
 | Osobno | 02-demo.sql | Test spójności i archiwizacji |
 
-Za pomocą generatora tworzymy 100000 syntetycznych wierszy z datami do 1460 dni wstecz, identyfikatorami 1–100000, 1000 wartościami CustomerID i przykładową treścią. IDENTITY_INSERT służy wyłącznie seedowi. Odrzucamy ponowne zasilenie niepustego labu. Nie resetujemy wolumenu na potrzeby zmiany retencji.
+Za pomocą generatora tworzę 100000 syntetycznych wierszy z datami do 1460 dni wstecz, identyfikatorami 1–100000, 1000 wartościami CustomerID i przykładową treścią. IDENTITY_INSERT służy wyłącznie seedowi. Odrzucam ponowne zasilenie niepustego labu. Nie resetuję wolumenu na potrzeby zmiany retencji.
 
 ```powershell
 . ./scripts/Start-Lab.ps1
 ```
 
-Nie traktujemy instalatora jako systemu migracji schematu: IF OBJECT_ID nie zmienia istniejącej struktury tabel. Nie zmieniamy istniejących haseł loginów. Zmienne środowiskowe ustawiane w sesji muszą być dostępne przy uruchomieniu aplikacji.
+Nie traktuję instalatora jako systemu migracji schematu: IF OBJECT_ID nie zmienia istniejącej struktury tabel. Nie zmieniam istniejących haseł loginów. Zmienne środowiskowe ustawiane w sesji muszą być dostępne przy uruchomieniu aplikacji.
 
 Dla istniejącego labu:
 ```powershell
@@ -533,13 +533,13 @@ try {
 } finally { Remove-Variable SaPassword }
 ```
 
-W skrypcie aktualizacji nie przenosimy danych. Docker exec omija ponowną interpolację compose.yaml. Podczas aktualizacji włączamy job; w przypadku kontrolowanych testów świadomie nim zarządzamy.
+W skrypcie aktualizacji nie przenoszę danych. Docker exec omija ponowną interpolację compose.yaml. Podczas aktualizacji włączam job; w przypadku kontrolowanych testów świadomie nim zarządzamy.
 
 ## 10. Walidacja poprawności i wyniki
 
-W [02-demo.sql](../sql/02-demo.sql) zapisujemy stan wszystkich kolumn biznesowych w #before, przenosimy rekordy, wykonujemy EXCEPT w obie strony, sprawdzamy duplikaty ChatID i granice retencji obu tabel, powtarzamy archiwizację z identycznym cutoff i wyświetlamy wynik. Uruchamiamy skrypt bez innych zapisów i bez aktywnego joba; nie traktujemy go jako testu współbieżności.
+W [02-demo.sql](../sql/02-demo.sql) zapisujemy stan wszystkich kolumn biznesowych w #before, przenosimy rekordy, wykonujemy EXCEPT w obie strony, sprawdzamy duplikaty ChatID i granice retencji obu tabel, powtarzamy archiwizację z identycznym cutoff i wyświetlamy wynik. Uruchamiamy skrypt bez innych zapisów i bez aktywnego joba; nie traktuję go jako testu współbieżności.
 
-Pierwotny test retencji 12 miesięcy: 100000 rekordów przed i po, 24752 HOT i 75248 COLD, drugi przebieg 0, PASS spójności. Po zmianie na 90 dni otrzymaliśmy od operatora potwierdzenie działania, lecz nie otrzymaliśmy dokładnej liczby rekordów ani historii joba. Nie przeliczamy wyników historycznych jako nowych pomiarów. Szczegóły: [POC-RESULTS.md](POC-RESULTS.md).
+Pierwotny test retencji 12 miesięcy: 100000 rekordów przed i po, 24752 HOT i 75248 COLD, drugi przebieg 0, PASS spójności. Po zmianie na 90 dni otrzymałem od operatora potwierdzenie działania, lecz nie otrzymałem dokładnej liczby rekordów ani historii joba. Nie przeliczam wyników historycznych jako nowych pomiarów. Szczegóły: [POC-RESULTS.md](POC-RESULTS.md).
 
 ### 10.1. Diagnostyka spójności (tylko odczyt)
 ```sql
@@ -556,16 +556,16 @@ WHERE CreatedAt>=DATEADD(day,-90,SYSUTCDATETIME());
 ```
 Na aktywnym systemie wykonujemy porównania w odpowiedniej spójnej transakcji odczytu. Sam brak duplikatów nie dowodzi kompletności danych bez niezależnej wartości odniesienia.
 
-## 11. Eksploatacja i zalecenia produkcyjne (nie zaimplementowaliśmy)
+## 11. Eksploatacja i zalecenia produkcyjne (nie zaimplementowałem)
 
 - Rozmiar logu i wolne miejsce: monitorujemy osobno obie bazy; DELETE/INSERT oraz indeksy generują log. Małe paczki ograniczają pojedynczą transakcję, nie eliminują całkowitego kosztu.
 - Monitorujemy tempdb i persistent version store zależnie od ADR; długie odczyty SNAPSHOT mogą utrzymywać wersje.
 - Monitorujemy blokady, deadlocki, czas paczek i backlog; ustalamy wielkość paczki na podstawie testów, nie tylko liczby rekordów.
-- Musimy ustalić rzeczywistą politykę backupów FULL/DIFF/LOG i spójnego odtwarzania obu baz; rozważamy transakcje znakowane i test restore do wspólnego punktu. Nie wystarczy niezależnie odtworzyć baz do przypadkowych chwil.
-- Musimy zweryfikować zależności FK, triggery, CDC, replikację, audyt, procedury dostawcy i integralność całej rozmowy. OUTPUT INTO ogranicza konstrukcję tabeli docelowej.
-- Musimy ustalić zasady usuwania i retencji archiwum, uprawnienia per klient, wymagania prawne i obsługę zmian historycznych.
-- Musimy zaplanować rollback danych oraz routingu. Wyłączenie joba nie przenosi danych z powrotem.
-- Nie wykonujemy rutynowego shrink; redukcja liczby rekordów HOT nie jest równoznaczna ze zmniejszeniem pliku fizycznego.
+- Muszę ustalić rzeczywistą politykę backupów FULL/DIFF/LOG i spójnego odtwarzania obu baz; rozważam transakcje znakowane i test restore do wspólnego punktu. Nie wystarczy niezależnie odtworzyć baz do przypadkowych chwil.
+- Muszę zweryfikować zależności FK, triggery, CDC, replikację, audyt, procedury dostawcy i integralność całej rozmowy. OUTPUT INTO ogranicza konstrukcję tabeli docelowej.
+- Muszę ustalić zasady usuwania i retencji archiwum, uprawnienia per klient, wymagania prawne i obsługę zmian historycznych.
+- Muszę zaplanować rollback danych oraz routingu. Wyłączenie joba nie przenosi danych z powrotem.
+- Nie wykonuję rutynowego shrink; redukcja liczby rekordów HOT nie jest równoznaczna ze zmniejszeniem pliku fizycznego.
 
 ### 11.1. Przydatne zapytania diagnostyczne
 
@@ -601,4 +601,4 @@ Zapytania DBA mogą wymagać odpowiednich uprawnień diagnostycznych; nie nadaje
 - [ ] Zarejestrujemy liczby HOT/COLD po zmianie retencji na 90 dni oraz backlog.
 - [ ] Wykonamy testy wydajności, współbieżności, awarii i spójnego odtwarzania przed produkcją.
 
-**Status końcowy:** działający POC z udokumentowaną konfiguracją SQL Server. Nie jest to zatwierdzony standard produkcyjny. Brak dostępu do rzeczywistego systemu producenta oraz pozostałe ryzyka opisaliśmy w [INTEGRATION-RISKS.md](INTEGRATION-RISKS.md).
+**Status końcowy:** działający POC z udokumentowaną konfiguracją SQL Server. Nie jest to zatwierdzony standard produkcyjny. Brak dostępu do rzeczywistego systemu producenta oraz pozostałe ryzyka opisałem w [INTEGRATION-RISKS.md](INTEGRATION-RISKS.md).
